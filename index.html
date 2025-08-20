@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cloud Notes</title>
+    <style>
+        /* Same CSS from previous code */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #1d1f26;
+            color: #ecf0f1;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            flex: 1;
+        }
+
+        .header {
+            background: rgba(40, 40, 40, 0.9);
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 30px;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            border: 4px solid #00bcd4;
+        }
+
+        .header h1 {
+            color: #00bcd4;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .header p {
+            color: #cfd8dc;
+            font-size: 1.2em;
+            margin-bottom: 10px;
+        }
+
+        .creator-info {
+            color: #9e9e9e;
+            font-size: 0.9em;
+            font-style: italic;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 30px;
+            height: calc(100vh - 150px);
+        }
+
+        .sidebar {
+            background: rgba(50, 50, 50, 0.95);
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            border: 4px solid #00bcd4;
+        }
+
+        .notes-area {
+            background: rgba(50, 50, 50, 0.95);
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            display: flex;
+            flex-direction: column;
+            border: 4px solid #00bcd4;
+        }
+
+        .new-note-btn {
+            background: linear-gradient(135deg, #00bcd4, #00838f);
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 12px;
+            font-size: 1.1em;
+            cursor: pointer;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 188, 212, 0.4);
+        }
+
+        .new-note-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 15px rgba(0, 188, 212, 0.6);
+        }
+
+        .search-bar {
+            width: 100%;
+            padding: 12px 18px;
+            border: 4px solid #7f8c8d;
+            border-radius: 12px;
+            font-size: 1em;
+            margin-bottom: 20px;
+            background: #34495e;
+            color: #ecf0f1;
+            transition: all 0.3s ease;
+        }
+
+        .search-bar:focus {
+            outline: none;
+            border-color: #00bcd4;
+            box-shadow: 0 0 0 3px rgba(0, 188, 212, 0.1);
+        }
+
+        .notes-list {
+            max-height: calc(100vh - 300px);
+            overflow-y: auto;
+        }
+
+        .note-item {
+            background: #2c3e50;
+            margin-bottom: 12px;
+            padding: 16px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-left: 4px solid #00bcd4;
+            position: relative;
+        }
+
+        .note-item:hover {
+            transform: translateX(3px);
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+            background: #34495e;
+        }
+
+        .note-item.active {
+            background: linear-gradient(135deg, #00bcd4, #00838f);
+            color: white;
+        }
+
+        .note-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .note-title {
+            font-weight: 600;
+            font-size: 1.1em;
+            flex: 1;
+        }
+
+        .note-preview {
+            font-size: 0.9em;
+            opacity: 0.7;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .note-date {
+            font-size: 0.8em;
+            opacity: 0.6;
+            margin-top: 8px;
+        }
+
+        .editor-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .note-title-input {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-bottom: 4px solid #7f8c8d;
+            font-size: 1.5em;
+            font-weight: 600;
+            background: transparent;
+            margin-bottom: 20px;
+            color: #ecf0f1;
+        }
+
+        .note-title-input:focus {
+            outline: none;
+            border-bottom-color: #00bcd4;
+        }
+
+        .note-content {
+            flex: 1;
+            width: 100%;
+            padding: 20px;
+            border: 4px solid #7f8c8d;
+            border-radius: 12px;
+            font-size: 1.1em;
+            line-height: 1.6;
+            resize: none;
+            background: #34495e;
+            color: #ecf0f1;
+        }
+
+        .note-content:focus {
+            outline: none;
+            border-color: #00bcd4;
+            box-shadow: 0 0 0 3px rgba(0, 188, 212, 0.1);
+        }
+
+        .status-bar {
+            background: #2c3e50;
+            padding: 12px 20px;
+            border-radius: 10px;
+            margin-top: 15px;
+            font-size: 0.9em;
+            color: #7f8c8d;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .sync-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .sync-dot {
+            width: 8px;
+            height: 8px;
+            background: #27ae60;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #7f8c8d;
+            padding: 50px 20px;
+        }
+
+        .empty-state h3 {
+            font-size: 1.5em;
+            margin-bottom: 10px;
+            color: #00bcd4;
+        }
+
+        .notes-list::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .notes-list::-webkit-scrollbar-track {
+            background: #f1f2f6;
+            border-radius: 10px;
+        }
+
+        .notes-list::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            border-radius: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .header h1 {
+                font-size: 2em;
+            }
+
+            .container {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Cloud Notes</h1>
+            <p>Save your thoughts and notes securely with automatic sync</p>
+            <div class="creator-info">Created by Ali</div>
+        </div>
+
+        <div class="main-content">
+            <div class="sidebar">
+                <button class="new-note-btn" onclick="createNewNote()">➕ New Note</button>
+                <input type="text" class="search-bar" placeholder="🔍 Search notes..." oninput="searchNotes(this.value)">
+                <div class="notes-list" id="notesList"></div>
+            </div>
+
+            <div class="notes-area">
+                <div id="emptyState" class="empty-state">
+                    <h3>Welcome to Cloud Notes</h3>
+                    <p>Start by creating a new note or select an existing note from the list</p>
+                </div>
+
+                <div id="editorArea" class="editor-area" style="display: none;">
+                    <div class="toolbar">
+                        <button class="toolbar-btn" onclick="saveNote()">📚 Save</button>
+                        <button class="toolbar-btn" onclick="exportNote()">🔗 Export</button>
+                        <button class="toolbar-btn" onclick="deleteCurrentNote()">🗑️ Delete</button>
+                    </div>
+
+                    <input type="text" class="note-title-input" id="noteTitle" placeholder="Note title..." oninput="autoSave()">
+                    <textarea class="note-content" id="noteContent" placeholder="Write your note here..." oninput="autoSave()"></textarea>
+
+                    <div class="status-bar">
+                        <div class="sync-indicator">
+                            <div class="sync-dot"></div>
+                            <span>Auto-saved</span>
+                        </div>
+                        <div id="wordCount">0 words</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let notes = [];
+        let currentNoteId = null;
+
+        // دالة إنشاء الملاحظات الجديدة
+        function createNewNote() {
+            const newNote = {
+                id: Date.now(),
+                title: 'New Note',
+                content: '',
+                createdAt: new Date(),
+                updatedAt: new Date()
+            };
+            notes.unshift(newNote);
+            currentNoteId = newNote.id;
+            saveNotesToLocalStorage();
+            renderNotesList();
+            openNote(newNote);
+        }
+
+        // حفظ الملاحظات في localStorage
+        function saveNotesToLocalStorage() {
+            localStorage.setItem('notes', JSON.stringify(notes));
+        }
+
+        // تحميل الملاحظات من localStorage
+        function loadNotesFromLocalStorage() {
+            const savedNotes = localStorage.getItem('notes');
+            if (savedNotes) {
+                notes = JSON.parse(savedNotes);
+                renderNotesList();
+            }
+        }
+
+        // عرض الملاحظات في القائمة
+        function renderNotesList() {
+            const notesList = document.getElementById('notesList');
+            notesList.innerHTML = notes.map(note => `
+                <div class="note-item" data-note-id="${note.id}" onclick="selectNote(${note.id})">
+                    <div class="note-header">
+                        <div class="note-title">${note.title || 'Untitled'}</div>
+                    </div>
+                    <div class="note-preview">${note.content ? note.content.substring(0, 50) + (note.content.length > 50 ? '...' : '') : 'No content'}</div>
+                    <div class="note-date">${formatDate(note.updatedAt)}</div>
+                </div>
+            `).join('');
+        }
+
+        // فتح الملاحظة عند تحديدها
+        function selectNote(noteId) {
+            const note = notes.find(n => n.id === noteId);
+            if (note) {
+                currentNoteId = noteId;
+                openNote(note);
+            }
+        }
+
+        // فتح الملاحظة في المحرر
+        function openNote(note) {
+            document.getElementById('emptyState').style.display = 'none';
+            document.getElementById('editorArea').style.display = 'flex';
+            document.getElementById('noteTitle').value = note.title;
+            document.getElementById('noteContent').value = note.content;
+        }
+
+        // حفظ الملاحظة
+        function saveNote() {
+            const note = notes.find(n => n.id === currentNoteId);
+            if (note) {
+                note.title = document.getElementById('noteTitle').value || 'Untitled';
+                note.content = document.getElementById('noteContent').value;
+                note.updatedAt = new Date();
+                saveNotesToLocalStorage();
+                renderNotesList();
+            }
+        }
+
+        // حذف الملاحظة
+        function deleteCurrentNote() {
+            if (confirm('Are you sure you want to delete this note?')) {
+                notes = notes.filter(n => n.id !== currentNoteId);
+                currentNoteId = null;
+                saveNotesToLocalStorage();
+                document.getElementById('emptyState').style.display = 'block';
+                document.getElementById('editorArea').style.display = 'none';
+                renderNotesList();
+            }
+        }
+
+        // البحث عن الملاحظات
+        function searchNotes(query) {
+            const filteredNotes = query ? notes.filter(note => 
+                note.title.toLowerCase().includes(query.toLowerCase()) ||
+                note.content.toLowerCase().includes(query.toLowerCase())) 
+            : notes;
+
+            const notesList = document.getElementById('notesList');
+            notesList.innerHTML = filteredNotes.length === 0 
+                ? '<div class="empty-state"><p>No search results</p></div>' 
+                : filteredNotes.map(note => `
+                    <div class="note-item" data-note-id="${note.id}" onclick="selectNote(${note.id})">
+                        <div class="note-header">
+                            <div class="note-title">${note.title || 'Untitled'}</div>
+                        </div>
+                        <div class="note-preview">${note.content.substring(0, 50) + (note.content.length > 50 ? '...' : '')}</div>
+                    </div>
+                `).join('');
+        }
+
+        // تنسيق التاريخ
+        function formatDate(date) {
+            const now = new Date();
+            const noteDate = new Date(date);
+            const diffTime = Math.abs(now - noteDate);
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+            if (diffDays === 1) return 'Today';
+            if (diffDays === 2) return 'Yesterday';
+            if (diffDays <= 7) return `${diffDays} days ago`;
+            return noteDate.toLocaleDateString('en-US');
+        }
+
+        // تحميل الملاحظات عند تحميل الصفحة
+        document.addEventListener('DOMContentLoaded', () => {
+            loadNotesFromLocalStorage();
+        });
+    </script>
+</body>
+</html>
